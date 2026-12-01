@@ -12,13 +12,18 @@
     />
   </head>
   <body>
-    <div class="announcement-banner">
-      📢 Activity registration is open until the end of the month. Don't lose your spot!
-    </div>
+    <aside id="announcement-banner" class="announcement-banner hidden" aria-label="School announcements">
+      <img src="icons/megaphone.svg" width="22" height="22" alt="" />
+      <ul id="public-announcements"></ul>
+    </aside>
     <header>
       <h1>Mergington High School</h1>
       <h2>Extracurricular Activities</h2>
       <div id="user-controls">
+        <button id="announcements-button" class="icon-button hidden" type="button" aria-haspopup="dialog">
+          <img src="icons/megaphone.svg" width="18" height="18" alt="" />
+          <span>Announcements</span>
+        </button>
         <div id="user-status">
           <button id="login-button" class="icon-button">
             <span class="user-icon">👤</span>
@@ -100,6 +105,54 @@
     <footer>
       <p>&copy; 2023 Mergington High School</p>
     </footer>
+
+    <dialog id="announcements-dialog" aria-labelledby="announcements-heading">
+      <div class="announcements-heading">
+        <div>
+          <p class="announcement-eyebrow">SCHOOL NOTICEBOARD</p>
+          <h2 id="announcements-heading">Announcements</h2>
+        </div>
+        <button id="close-announcements" class="announcement-icon" type="button" aria-label="Close announcements" title="Close announcements">
+          <img src="icons/x.svg" width="20" height="20" alt="" />
+        </button>
+      </div>
+      <div class="announcements-body">
+        <div id="announcement-feedback" class="hidden" role="status" aria-live="polite"></div>
+        <div id="announcement-list-view">
+          <div class="announcements-toolbar">
+            <p id="announcement-count" role="status">Loading...</p>
+            <button id="add-announcement" type="button">
+              <img src="icons/plus.svg" width="16" height="16" alt="" /> Add announcement
+            </button>
+          </div>
+          <div id="announcement-list" aria-label="All announcements" aria-busy="false"></div>
+          <button id="retry-announcements" class="secondary-button hidden" type="button">Try again</button>
+        </div>
+        <form id="announcement-form" class="hidden">
+          <fieldset id="announcement-fields">
+            <legend id="announcement-form-heading">New announcement</legend>
+            <label for="announcement-message">Message</label>
+            <textarea id="announcement-message" rows="4" maxlength="2000" required></textarea>
+            <p id="announcement-character-count" class="announcement-meta">0 / 2000</p>
+            <p id="announcement-timezone" class="announcement-meta"></p>
+            <div class="announcement-date-fields">
+              <div>
+                <label for="announcement-start">Starts at <span class="announcement-meta">(optional)</span></label>
+                <input id="announcement-start" type="datetime-local" step="1" />
+              </div>
+              <div>
+                <label for="announcement-expiration">Expires at</label>
+                <input id="announcement-expiration" type="datetime-local" step="1" required />
+              </div>
+            </div>
+            <div class="announcement-form-actions">
+              <button id="cancel-announcement" class="secondary-button" type="button">Cancel</button>
+              <button id="save-announcement" type="submit">Publish announcement</button>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </dialog>
 
     <!-- Registration Modal -->
     <div id="registration-modal" class="modal hidden">
