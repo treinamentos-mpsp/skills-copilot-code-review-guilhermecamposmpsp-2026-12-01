@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const announcementFeedback = document.getElementById("announcement-feedback");
   let announcementTimezone = null;
   let editingAnnouncement = null;
+  let editingAnnouncementDates = null;
   let announcementBusy = false;
   let publicAnnouncementsLoading = false;
   let managementLoading = false;
@@ -315,6 +316,12 @@ document.addEventListener("DOMContentLoaded", () => {
     announcementMessage.value = announcement?.message || "";
     announcementStart.value = localAnnouncementDate(announcement?.starts_at);
     announcementExpiration.value = localAnnouncementDate(announcement?.expires_at);
+    editingAnnouncementDates = announcement ? {
+      startsAt: announcement.starts_at,
+      startsValue: announcementStart.value,
+      expiresAt: announcement.expires_at,
+      expiresValue: announcementExpiration.value,
+    } : null;
     announcementExpiration.setCustomValidity("");
     document.getElementById("announcement-form-heading").textContent = announcement ? "Edit announcement" : "New announcement";
     document.getElementById("save-announcement").textContent = announcement ? "Save changes" : "Publish announcement";
@@ -330,6 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     announcementForm.classList.add("hidden");
     announcementListView.classList.remove("hidden");
     editingAnnouncement = null;
+    editingAnnouncementDates = null;
     document.getElementById("add-announcement").focus();
   }
 
@@ -481,7 +489,13 @@ document.addEventListener("DOMContentLoaded", () => {
       : announcementStart.value && announcementStart.value >= announcementExpiration.value
         ? "Expiration must be after the start." : "");
     if (!announcementForm.reportValidity()) return;
-    const payload = { message: announcementMessage.value.trim(), starts_at: announcementStart.value || null, expires_at: announcementExpiration.value };
+    const payload = {
+      message: announcementMessage.value.trim(),
+      starts_at: editingAnnouncementDates && announcementStart.value === editingAnnouncementDates.startsValue
+        ? editingAnnouncementDates.startsAt : announcementStart.value || null,
+      expires_at: editingAnnouncementDates && announcementExpiration.value === editingAnnouncementDates.expiresValue
+        ? editingAnnouncementDates.expiresAt : announcementExpiration.value,
+    };
     const editing = editingAnnouncement;
     setAnnouncementBusy(true);
     document.getElementById("save-announcement").textContent = "Saving...";
