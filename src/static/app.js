@@ -57,6 +57,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Authentication state
   let currentUser = null;
+  let authenticationRevision = 0;
+  let sessionCheckId = 0;
 
   // Time range mappings for the dropdown
   const timeRanges = {
@@ -121,16 +123,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Validate user session with the server
   async function validateUserSession() {
+    const revision = authenticationRevision;
+    const checkId = ++sessionCheckId;
+    const isCurrentCheck = () =>
+      revision === authenticationRevision && checkId === sessionCheckId;
+
     try {
       const response = await fetch("/auth/check-session", { cache: "no-store" });
+      if (!isCurrentCheck()) return;
       if (!response.ok) {
         clearAuthentication();
         return;
       }
-      currentUser = await response.json();
+      const user = await response.json();
+      if (!isCurrentCheck()) return;
+      currentUser = user;
+      authenticationRevision += 1;
       updateAuthUI();
     } catch (error) {
-      clearAuthentication();
+      if (isCurrentCheck()) clearAuthentication();
     }
   }
 
@@ -185,6 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Login successful
       currentUser = data;
+      authenticationRevision += 1;
       updateAuthUI();
       closeLoginModalHandler();
       showMessage(`Welcome, ${currentUser.display_name}!`, "success");
@@ -198,6 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Logout function
   function clearAuthentication() {
+    authenticationRevision += 1;
     currentUser = null;
     announcementDialog.close();
     announcementList.replaceChildren();
