@@ -212,6 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/auth/logout", {
         method: "POST", headers: { "X-CSRF-Token": currentUser.csrf_token },
       });
+      if (response.status === 403) await validateUserSession();
       if (!response.ok && response.status !== 401) throw new Error("Logout failed");
       clearAuthentication();
       showMessage("You have been logged out.", "info");
